@@ -1,4 +1,4 @@
-# Where the road feels slippery（つるつるの道は、影の中に）
+# Which streets are slippery?（どの道路が滑りやすいのか？）
 
 #30DayMapChallenge 2026 · Day 28 · Senses: Feeling
 
@@ -6,9 +6,9 @@
 
 ![screenshot](docs/screenshot.png)
 
-In a Sapporo winter, the parts of a street that never see the sun stay icy long after the rest has melted — you feel it through the soles of your feet. This map estimates, from PLATEAU 3D building heights, which street surfaces in central Sapporo get no direct sun at all on the winter solstice (22 December 2026).
+This map estimates, from PLATEAU 3D building heights, which street surfaces in central Sapporo get no direct sun on the winter solstice (22 December 2026). Streets without sun tend to stay icy longer.
 
-冬の札幌では、日が当たらない道は凍りやすく、足の裏で「つるつる」を感じます。この地図は、国土交通省 PLATEAU の3D都市モデルの建物の高さから、冬至（2026年12月22日）の1日に建物の影で日が当たらない道を計算したものです。画面は英語表記が基本で、右上のボタンで日本語に切り替えられます。
+国土交通省 PLATEAU の3D都市モデルの建物の高さから、冬至（2026年12月22日）の1日に建物の影で日が当たらない札幌中心部の道路面を計算した地図です。日が当たらない道は凍った状態が続きやすくなります。画面は英語表記が基本で、右上のボタンで日本語に切り替えられます。
 
 ## 結果
 

@@ -3,8 +3,8 @@
 
   const T = {
     en: {
-      title: 'Where the road feels slippery',
-      subtitle: 'Central Sapporo on the winter solstice, 22 Dec 2026. Streets that buildings keep in shadow all day are where the ice stays.',
+      title: 'Which streets are slippery?',
+      subtitle: 'Central Sapporo on the winter solstice (22 Dec 2026)',
       legendNone: 'no sun',
       legendNote: 'Minutes of direct sun between sunrise and sunset',
       modeStreet: 'By street',
@@ -23,8 +23,8 @@
       places: { odori: 'Odori Park', susukino: 'Susukino', station: 'Sapporo Sta.', nakajima: 'Nakajima Park', tv: 'TV Tower' },
     },
     ja: {
-      title: 'つるつるの道は、影の中に',
-      subtitle: '冬至（2026年12月22日）の札幌中心部。建物の影で1日中日が当たらない道に、氷は残ります。',
+      title: 'どの道路が滑りやすいのか？',
+      subtitle: '冬至（2026年12月22日）の札幌中心部',
       legendNone: '日が当たらない',
       legendNote: '日の出から日の入りまでに日が当たる時間',
       modeStreet: '道ごと',
@@ -114,7 +114,7 @@
     });
     document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
     document.querySelectorAll('[data-lang-block]').forEach((b) => { b.hidden = b.dataset.langBlock !== lang; });
-    document.title = lang === 'ja' ? 'つるつるの道は、影の中に — 札幌・冬至' : 'Where the road feels slippery — Sapporo, winter solstice';
+    document.title = lang === 'ja' ? 'どの道路が滑りやすいのか？ — 札幌・冬至' : 'Which streets are slippery? — Sapporo, winter solstice';
     placeMarkers.forEach(({ el, id }) => { el.textContent = t.places[id]; });
     $('play').setAttribute('aria-label', timer ? t.pause : t.play);
     if (summary) {
