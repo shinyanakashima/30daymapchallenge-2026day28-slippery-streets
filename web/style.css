@@ -25,7 +25,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); 
 }
 
 .title-panel { top: 12px; left: 12px; width: 340px; padding: 14px 16px 14px; }
-.title-panel h1 { font-size: 22px; line-height: 1.2; margin: 0 64px 6px 0; letter-spacing: -0.01em; }
+.title-panel h1 { font-size: 22px; line-height: 1.2; margin: 0 108px 6px 0; letter-spacing: -0.01em; }
 .title-panel .sub { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 0 0 12px; }
 
 .lang { position: absolute; top: 12px; right: 12px; display: flex; gap: 2px; }
