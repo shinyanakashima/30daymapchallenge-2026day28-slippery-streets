@@ -10,7 +10,6 @@
       modeStreet: 'By street',
       modeGrid: '2 m grid',
       about: 'About & notes',
-      statText: 'of street surface in this 3 × 3 km square gets no direct sun all day',
       shadows: 'shadows',
       sun: (el, az) => `sun ${el.toFixed(1)}° high, ${compass(az, 'en')}`,
       rise: (t) => `sunrise ${t}`,
@@ -30,7 +29,6 @@
       modeStreet: '道ごと',
       modeGrid: '2m 格子',
       about: 'この地図について・注記',
-      statText: 'この3km四方の道路面のうち、1日中日が当たらない部分の割合',
       shadows: '影',
       sun: (el, az) => `太陽の高さ ${el.toFixed(1)}°・${compass(az, 'ja')}`,
       rise: (t) => `日の出 ${t}`,
@@ -66,7 +64,7 @@
       1, '#5c5480', 60, '#925e84', 150, '#d67a68', 300, '#f2aa52', 480, '#ffe08a'],
   ];
 
-  const VIEW_3D = { pitch: 50, bearing: -20 };
+  const VIEW_3D = { pitch: 45, bearing: 160 };
 
   let lang = 'en';
   try {
@@ -203,7 +201,6 @@
 
   map.on('load', async () => {
     summary = await fetch('data/summary.json').then((r) => r.json());
-    $('bigNumber').textContent = `${Math.round(summary.never_sunlit_share * 100)}%`;
 
     const [w, s, e, n] = summary.bbox;
     map.setMaxBounds([[w - 0.03, s - 0.02], [e + 0.03, n + 0.02]]);
@@ -233,6 +230,15 @@
     map.addLayer({
       id: 'shadow', type: 'fill', source: 'shadow',
       paint: { 'fill-color': '#1b2a44', 'fill-opacity': 0.22 },
+    });
+    const ice = iceTexture(96);
+    map.addImage('ice', { width: 96, height: 96, data: ice.getContext('2d').getImageData(0, 0, 96, 96).data });
+    $('iceChip').style.backgroundImage = `url(${ice.toDataURL()})`;
+    map.addSource('ice', { type: 'geojson', data: 'data/ice.geojson' });
+    map.addLayer({ id: 'ice', type: 'fill', source: 'ice', paint: { 'fill-pattern': 'ice' } });
+    map.addLayer({
+      id: 'ice-edge', type: 'line', source: 'ice',
+      paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 0.4, 17, 1.4], 'line-opacity': 0.85 },
     });
     map.addLayer({
       id: 'buildings', type: 'fill', source: 'buildings',
@@ -300,6 +306,42 @@
     map.on('mouseenter', 'roads', () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', 'roads', () => { map.getCanvas().style.cursor = ''; });
   });
+
+  // Tileable ice texture: pale blue base, frosted streaks, hairline cracks and glints.
+  function iceTexture(size) {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const g = c.getContext('2d');
+    let seed = 7;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const grad = g.createLinearGradient(0, 0, size, size);
+    grad.addColorStop(0, '#d4f4ff'); grad.addColorStop(0.5, '#93d9f5'); grad.addColorStop(1, '#c2eefd');
+    g.fillStyle = grad; g.fillRect(0, 0, size, size);
+    const wrap = (draw) => { for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) { g.save(); g.translate(dx, dy); draw(); g.restore(); } };
+    // frosted streaks
+    for (let i = 0; i < 9; i++) {
+      const x = rnd() * size; const y = rnd() * size; const len = 18 + rnd() * 40; const w = 1 + rnd() * 3;
+      g.strokeStyle = `rgba(255,255,255,${0.4 + rnd() * 0.4})`; g.lineWidth = w; g.lineCap = 'round';
+      wrap(() => { g.beginPath(); g.moveTo(x, y); g.lineTo(x + len * 0.87, y - len * 0.5); g.stroke(); });
+    }
+    // hairline cracks
+    for (let i = 0; i < 4; i++) {
+      let x = rnd() * size; let y = rnd() * size; let a = rnd() * Math.PI * 2;
+      const pts = [[x, y]];
+      for (let k = 0; k < 5; k++) { a += (rnd() - 0.5) * 1.2; x += Math.cos(a) * (6 + rnd() * 8); y += Math.sin(a) * (6 + rnd() * 8); pts.push([x, y]); }
+      g.strokeStyle = 'rgba(40,120,170,0.6)'; g.lineWidth = 0.9;
+      wrap(() => { g.beginPath(); pts.forEach(([px, py], j) => (j ? g.lineTo(px, py) : g.moveTo(px, py))); g.stroke(); });
+      g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 0.6;
+      wrap(() => { g.beginPath(); pts.forEach(([px, py], j) => (j ? g.lineTo(px + 0.8, py + 0.8) : g.moveTo(px + 0.8, py + 0.8))); g.stroke(); });
+    }
+    // glints
+    for (let i = 0; i < 6; i++) {
+      const x = rnd() * size; const y = rnd() * size; const r = 0.8 + rnd() * 1.4;
+      g.fillStyle = 'rgba(255,255,255,0.95)';
+      wrap(() => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); });
+    }
+    return c;
+  }
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

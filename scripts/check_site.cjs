@@ -16,10 +16,10 @@ page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()}
 page.on('requestfailed', (r) => problems.push(`failed: ${r.url()} ${r.failure()?.errorText}`));
 
 await page.goto(url, { waitUntil: 'networkidle' });
-await page.waitForFunction(() => document.getElementById('bigNumber').textContent.includes('%'));
+await page.waitForFunction(() => document.getElementById('sunText').textContent.length > 0);
 await page.waitForTimeout(1500);
 await page.screenshot({ path: out });
-console.log('big number:', await page.textContent('#bigNumber'));
+console.log('time:', await page.textContent('#timeText'));
 
 // mobile layout + language switch
 const m = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });

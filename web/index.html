@@ -23,7 +23,7 @@
   <h1 data-i18n="title">Which streets are slippery?</h1>
   <p class="sub" data-i18n="subtitle">Central Sapporo on the winter solstice (22 Dec 2026)</p>
   <div class="legend">
-    <div class="ramp" aria-hidden="true"></div>
+    <div class="ramp" aria-hidden="true"><span class="ice-chip" id="iceChip"></span></div>
     <div class="ramp-labels">
       <span style="left:0" data-i18n="legendNone">no sun</span>
       <span style="left:35%">2.5 h</span>
@@ -43,10 +43,6 @@
   <button type="button" class="about-btn" id="aboutBtn" data-i18n="about">About &amp; notes</button>
 </header>
 
-<aside class="panel stat-panel" aria-live="polite">
-  <div class="big" id="bigNumber">–</div>
-  <p data-i18n="statText">of street surface in this 3 × 3 km square gets no direct sun all day</p>
-</aside>
 
 <section class="panel time-panel">
   <div class="time-row">
@@ -69,6 +65,7 @@
       <li>Each PLATEAU building is treated as a flat-roofed prism. Its shadow is the footprint swept away from the sun by height ÷ tan(sun elevation). The ground is assumed flat.</li>
       <li>Road surfaces (PLATEAU road model) are sampled on a 2 m grid; each cell counts the minutes it is outside every shadow.</li>
       <li>Each road polygon shows the mean sunlit minutes and the share of its area that gets no sun at all.</li>
+      <li>The ice texture marks road surface that gets no direct sun all day: 22% of the road surface in this 3 × 3 km square.</li>
     </ul>
     <h3>Please note</h3>
     <ul>
@@ -91,6 +88,7 @@
       <li>PLATEAU の建物を平らな屋根の柱とみなし、平面形を太陽と反対の方向へ「高さ ÷ tan（太陽の高さ）」だけずらした範囲を影としました。地面は平らとみなしています。</li>
       <li>道路の面（PLATEAU 道路モデル）を2m の格子に分け、格子ごとにどの影にも入らない時間を数えました。</li>
       <li>道路の面ごとに、日が当たる時間の平均と、1日中日が当たらない部分の割合を出しています。</li>
+      <li>氷の模様は、1日中日が当たらない道路面です。この3km四方の道路面の22%に当たります。</li>
     </ul>
     <h3>ご注意</h3>
     <ul>

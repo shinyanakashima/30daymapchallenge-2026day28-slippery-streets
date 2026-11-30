@@ -27,7 +27,8 @@ This map estimates, from PLATEAU 3D building heights, which street surfaces in c
 - **2 m grid / 2m 格子**: 2m 格子ごとの日照時間をそのまま表示します。東西の道の南側（建物のすぐ北）に、日が当たらない帯ができるのが見えます。
 - 時刻のスライダー: 7:30〜16:00 の30分ごとの建物の影を表示します（▶ で再生）。
 - 道をクリックすると、道路名（OpenStreetMap で分かる場合）、日が当たる時間の平均、1日中日が当たらない部分の割合、面積を表示します。
-- 右上の大きな数字は、範囲内の道路面のうち1日中日が当たらない部分の割合です。
+- 1日中日が当たらない道路面（2m 格子で日照 0 分の部分）には、氷の質感の模様を重ねています（どちらの表示でも表示）。
+- 3D 表示は北側から見下ろす向きで始まります。氷ができるのは建物の北側なので、南から見ると建物に隠れるためです。
 
 ## 計算方法
 
@@ -98,6 +99,7 @@ python scripts/fetch_osm.py
 
 # 4. 日照時間・影の計算（web/data/ に出力、10分強）
 cd scripts && python compute.py
+python ice.py   # 日照 0 分の格子を氷の面（web/data/ice.geojson）にする
 
 # 5. 検算（pybdshadow は Python 3.9 の別環境）
 python validate.py prepare
