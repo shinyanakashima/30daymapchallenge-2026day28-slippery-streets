@@ -138,6 +138,7 @@
     if (!map.getLayer('buildings-3d')) return;
     const is3d = view === '3d';
     map.setLayoutProperty('buildings-3d', 'visibility', is3d ? 'visible' : 'none');
+    map.setLayoutProperty('ice-3d', 'visibility', is3d ? 'visible' : 'none');
     map.setLayoutProperty('buildings', 'visibility', is3d ? 'none' : 'visible');
     map.easeTo(is3d ? { pitch: VIEW_3D.pitch, bearing: VIEW_3D.bearing, duration: 800 }
       : { pitch: 0, bearing: 0, duration: 800 });
@@ -231,14 +232,23 @@
       id: 'shadow', type: 'fill', source: 'shadow',
       paint: { 'fill-color': '#1b2a44', 'fill-opacity': 0.22 },
     });
-    const ice = iceTexture(96);
-    map.addImage('ice', { width: 96, height: 96, data: ice.getContext('2d').getImageData(0, 0, 96, 96).data });
-    $('iceChip').style.backgroundImage = `url(${ice.toDataURL()})`;
+    const sheen = glassSheen(128);
+    map.addImage('glass', { width: 128, height: 128, data: sheen.getContext('2d').getImageData(0, 0, 128, 128).data });
+    $('iceChip').style.backgroundImage = `url(${sheen.toDataURL()}), linear-gradient(#bfeefe, #bfeefe)`;
+    const lineW = (a, b) => ['interpolate', ['exponential', 1.6], ['zoom'], 13, a, 18, b];
     map.addSource('ice', { type: 'geojson', data: 'data/ice.geojson' });
-    map.addLayer({ id: 'ice', type: 'fill', source: 'ice', paint: { 'fill-pattern': 'ice' } });
+    map.addLayer({ id: 'ice', type: 'fill', source: 'ice', paint: { 'fill-color': '#a6e9ff', 'fill-opacity': 0.82 } });
+    map.addLayer({ id: 'ice-sheen', type: 'fill', source: 'ice', paint: { 'fill-pattern': 'glass' } });
     map.addLayer({
-      id: 'ice-edge', type: 'line', source: 'ice',
-      paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 0.4, 17, 1.4], 'line-opacity': 0.85 },
+      id: 'ice-rim', type: 'line', source: 'ice',
+      paint: { 'line-color': '#3f9fcc', 'line-width': lineW(0.3, 1.6), 'line-opacity': 0.9 },
+    });
+    map.addLayer({
+      id: 'ice-glint', type: 'line', source: 'ice',
+      paint: {
+        'line-color': '#ffffff', 'line-width': lineW(0.3, 1.8), 'line-offset': lineW(0.4, 2.6),
+        'line-blur': lineW(0.2, 1.2), 'line-opacity': 0.95,
+      },
     });
     map.addLayer({
       id: 'buildings', type: 'fill', source: 'buildings',
@@ -254,6 +264,13 @@
       paint: { 'line-color': '#8a96a3', 'line-width': 1, 'line-dasharray': [3, 2] },
     });
     map.setLight({ anchor: 'map', position: [1.3, 200, 35], intensity: 0.35, color: '#ffffff' });
+    map.addLayer({
+      id: 'ice-3d', type: 'fill-extrusion', source: 'ice',
+      paint: {
+        'fill-extrusion-color': '#bfeeff', 'fill-extrusion-height': 0.6, 'fill-extrusion-base': 0,
+        'fill-extrusion-opacity': 0.3, 'fill-extrusion-vertical-gradient': true,
+      },
+    });
     map.addLayer({
       id: 'buildings-3d', type: 'fill-extrusion', source: 'buildings',
       paint: {
@@ -307,39 +324,27 @@
     map.on('mouseleave', 'roads', () => { map.getCanvas().style.cursor = ''; });
   });
 
-  // Tileable ice texture: pale blue base, frosted streaks, hairline cracks and glints.
-  function iceTexture(size) {
+  // Tileable glass sheen: transparent tile with soft diagonal highlight bands.
+  function glassSheen(size) {
     const c = document.createElement('canvas');
     c.width = c.height = size;
     const g = c.getContext('2d');
-    let seed = 7;
-    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-    const grad = g.createLinearGradient(0, 0, size, size);
-    grad.addColorStop(0, '#d4f4ff'); grad.addColorStop(0.5, '#93d9f5'); grad.addColorStop(1, '#c2eefd');
-    g.fillStyle = grad; g.fillRect(0, 0, size, size);
-    const wrap = (draw) => { for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) { g.save(); g.translate(dx, dy); draw(); g.restore(); } };
-    // frosted streaks
-    for (let i = 0; i < 9; i++) {
-      const x = rnd() * size; const y = rnd() * size; const len = 18 + rnd() * 40; const w = 1 + rnd() * 3;
-      g.strokeStyle = `rgba(255,255,255,${0.4 + rnd() * 0.4})`; g.lineWidth = w; g.lineCap = 'round';
-      wrap(() => { g.beginPath(); g.moveTo(x, y); g.lineTo(x + len * 0.87, y - len * 0.5); g.stroke(); });
+    const img = g.createImageData(size, size);
+    const bands = [[0.16, 0.07, 0.55], [0.27, 0.018, 0.8], [0.68, 0.12, 0.22], [0.79, 0.012, 0.5]];
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const u = ((x + y) % size) / size;
+        let a = 0;
+        for (const [c0, w, k] of bands) {
+          const d = Math.min(Math.abs(u - c0), 1 - Math.abs(u - c0));
+          a += k * Math.exp(-(d * d) / (2 * w * w));
+        }
+        const i = (y * size + x) * 4;
+        img.data[i] = 255; img.data[i + 1] = 255; img.data[i + 2] = 255;
+        img.data[i + 3] = Math.min(255, Math.round(a * 255));
+      }
     }
-    // hairline cracks
-    for (let i = 0; i < 4; i++) {
-      let x = rnd() * size; let y = rnd() * size; let a = rnd() * Math.PI * 2;
-      const pts = [[x, y]];
-      for (let k = 0; k < 5; k++) { a += (rnd() - 0.5) * 1.2; x += Math.cos(a) * (6 + rnd() * 8); y += Math.sin(a) * (6 + rnd() * 8); pts.push([x, y]); }
-      g.strokeStyle = 'rgba(40,120,170,0.6)'; g.lineWidth = 0.9;
-      wrap(() => { g.beginPath(); pts.forEach(([px, py], j) => (j ? g.lineTo(px, py) : g.moveTo(px, py))); g.stroke(); });
-      g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 0.6;
-      wrap(() => { g.beginPath(); pts.forEach(([px, py], j) => (j ? g.lineTo(px + 0.8, py + 0.8) : g.moveTo(px + 0.8, py + 0.8))); g.stroke(); });
-    }
-    // glints
-    for (let i = 0; i < 6; i++) {
-      const x = rnd() * size; const y = rnd() * size; const r = 0.8 + rnd() * 1.4;
-      g.fillStyle = 'rgba(255,255,255,0.95)';
-      wrap(() => { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); });
-    }
+    g.putImageData(img, 0, 0);
     return c;
   }
 

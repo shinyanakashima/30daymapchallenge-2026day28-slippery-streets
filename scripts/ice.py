@@ -21,7 +21,8 @@ def main():
              features.shapes(ice, mask=ice.astype(bool), transform=transform, connectivity=4) if v == 1]
     gdf = gpd.GeoDataFrame(geometry=geoms, crs=CRS_METRIC)
     gdf = gdf[gdf.geometry.area >= 8.0]  # drop specks smaller than two cells
-    gdf["geometry"] = gdf.geometry.simplify(0.8).buffer(0)
+    # round off the 2 m staircase for display (straighten, then soften corners)
+    gdf["geometry"] = gdf.geometry.simplify(1.5).buffer(0.8).buffer(-0.8).simplify(0.3)
     gdf = gdf[~gdf.geometry.is_empty]
     write_geojson(gdf, OUT / "ice.geojson", [], precision=6)
     print(len(gdf), "ice polygons,", round(gdf.geometry.area.sum()), "m2")
